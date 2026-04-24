@@ -1,0 +1,33 @@
+from flask import Flask, render_template, request, jsonify
+
+app = Flask(__name__)
+
+tasks = []
+
+@app.route('/')
+def home():
+    return render_template('index.html')
+
+@app.route('/add', methods=['POST'])
+def add_task():
+    data = request.json
+    task = data.get('task')
+    if task:
+        tasks.append(task)
+    return jsonify(tasks)
+
+@app.route('/delete', methods=['POST'])
+def delete_task():
+    data = request.json
+    index = data.get('index')
+    if index is not None:
+        tasks.pop(index)
+    return jsonify(tasks)
+
+@app.route('/clear', methods=['POST'])
+def clear_tasks():
+    tasks.clear()
+    return jsonify(tasks)
+
+if __name__ == '__main__':
+    app.run(debug=True)
